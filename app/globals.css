@@ -1,0 +1,483 @@
+/* ============================================================
+   BOOK BEACON — "A reader's haven"
+   Soft pastel watercolour glassmorphism. Frosted cards float
+   over a painted sky-and-shelf background; Lora serif display
+   over Figtree sans. Every story finds its light.
+   ============================================================ */
+
+:root {
+  --bg:          #E9F0F6;
+  --ink:         #37435C;
+  --ink-2:       #3F4B63;
+  --ink-soft:    #5D6B85;
+  --ink-mute:    #75839D;
+  --ink-faint:   #9AA6BC;
+
+  --blue:        #6D9BD3;
+  --blue-2:      #8FB6E4;
+  --blue-deep:   #4A73A8;
+  --blue-line:   rgba(124, 167, 216, 0.55);
+
+  --amber:       #A97F3C;
+  --green:       #64825A;
+  --rose:        #B06A6A;
+
+  --glass:       linear-gradient(160deg, rgba(255,255,255,0.85), rgba(255,255,255,0.55));
+  --glass-soft:  linear-gradient(160deg, rgba(255,255,255,0.82), rgba(255,255,255,0.58));
+  --glass-brd:   rgba(255,255,255,0.9);
+  --shadow:      0 18px 45px rgba(126,150,190,0.18);
+  --shadow-lg:   0 28px 58px rgba(126,150,190,0.34);
+
+  --grad:        linear-gradient(135deg, #8FB6E4, #6D9BD3);
+  --grad-160:    linear-gradient(160deg, #8FB6E4, #6D9BD3);
+
+  --font-serif:  var(--font-lora), Georgia, "Times New Roman", serif;
+  --font-sans:   var(--font-figtree), system-ui, -apple-system, sans-serif;
+
+  --r-card: 26px;
+  --r-mid: 18px;
+  --r-pill: 999px;
+  --shell: 1520px;
+  --shell-pad: clamp(12px, 2vw, 24px);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: rgba(140, 175, 220, 0.4); color: #2F3B52; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(150, 170, 200, 0.5); border-radius: 99px; }
+
+/* Slim variant for scroll regions inside cards/modals, where the default 10px bar looks heavy. */
+.bb-scroll-thin { scrollbar-width: thin; scrollbar-color: rgba(150, 170, 200, 0.55) transparent; }
+.bb-scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+.bb-scroll-thin::-webkit-scrollbar-thumb { background: rgba(150, 170, 200, 0.55); border-radius: 99px; }
+
+a { color: #5680B8; text-decoration: none; }
+a:hover { color: #3E63A2; }
+
+input, button, select, textarea { font-family: inherit; }
+input::placeholder { color: #A6B2C6; }
+button { cursor: pointer; }
+
+@keyframes bbDot { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+@keyframes bbFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@keyframes bbReveal { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes bbSpin { to { transform: rotate(360deg); } }
+
+.bb-reveal { animation: bbReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* ============================================================
+   APP SHELL + PAINTED BACKGROUND
+   ============================================================ */
+.bb-app { min-height: 100vh; position: relative; }
+.bb-bg {
+  position: fixed; inset: 0; z-index: 0;
+  background: url("/uploads/background.png") center / cover no-repeat;
+}
+.bb-bg-veil {
+  position: fixed; inset: 0; z-index: 0;
+  background: linear-gradient(180deg, rgba(250,250,248,0.42), rgba(245,248,252,0.3));
+}
+.bb-shell {
+  position: relative; z-index: 1;
+  max-width: var(--shell); margin: 0 auto;
+  padding: var(--shell-pad);
+  display: flex; flex-wrap: wrap; gap: 18px; align-items: stretch;
+}
+
+/* frosted card base */
+.bb-card {
+  border-radius: var(--r-card);
+  border: 1px solid var(--glass-brd);
+  background: var(--glass);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow);
+}
+
+.bb-kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.22em; color: var(--ink-faint); }
+.bb-h1 { margin: 0; font-family: var(--font-serif); font-weight: 600; font-size: clamp(24px, 3vw, 34px); line-height: 1.12; color: var(--ink); }
+.bb-h2 { margin: 0; font-family: var(--font-serif); font-weight: 600; font-size: clamp(20px, 2.4vw, 26px); color: var(--ink); }
+.bb-sub { margin: 6px 0 0; font-size: 14px; font-weight: 500; color: var(--ink-mute); }
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+/* flex-grow:0 — a fixed width driven only by viewport size, so it renders
+   identically on every page regardless of how many sibling columns exist. */
+.bb-side { flex: 0 0 clamp(160px, 14vw, 230px); min-width: 150px; }
+.bb-side-inner {
+  position: sticky; top: var(--shell-pad); height: calc(100vh - (var(--shell-pad) * 2));
+  padding: 16px 14px; display: flex; flex-direction: column; gap: 14px;
+  overflow-y: auto;
+}
+.bb-brand { display: flex; align-items: center; gap: 10px; padding: 4px 6px; min-width: 0; text-decoration: none; }
+.bb-brand img { height: 92px; width: auto; object-fit: contain; flex-shrink: 0; filter: drop-shadow(0 6px 14px rgba(109,155,211,0.35)); }
+.bb-brand .bb-brand-name { font-family: var(--font-serif); font-weight: 600; font-size: 18px; color: var(--ink-2); line-height: 1.2; }
+.bb-brand .bb-brand-tag { font-size: 8px; font-weight: 800; letter-spacing: 0.04em; color: var(--ink-faint); line-height: 1.35; }
+
+.bb-nav { display: flex; flex-wrap: wrap; gap: 7px; }
+.bb-nav a {
+  flex: 1 1 150px; display: flex; align-items: center; gap: 11px;
+  padding: 12px 14px; border-radius: 14px;
+  color: var(--ink-soft); font-size: 13.5px; font-weight: 600; text-decoration: none;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+.bb-nav a:hover { background: rgba(255,255,255,0.6); color: var(--ink-2); }
+.bb-nav a.on {
+  background: rgba(255,255,255,0.94); color: var(--ink-2); font-weight: 700;
+  box-shadow: 0 8px 20px rgba(126,150,190,0.24);
+}
+.bb-nav a.on svg { stroke: var(--blue); }
+.bb-nav .soon {
+  margin-left: auto; padding: 3px 8px; border-radius: var(--r-pill);
+  background: rgba(240,214,165,0.6); color: var(--amber);
+  font-size: 8px; font-weight: 800; letter-spacing: 0.14em;
+}
+.bb-user {
+  border-top: 1px solid rgba(126,150,190,0.25); margin-top: auto;
+  padding: 14px 8px 4px; display: flex; align-items: center; gap: 10px;
+}
+.bb-user .avatar {
+  width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(150deg, #F3DBDB, #E8C4C4);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-serif); font-size: 15px; color: #A05B5B;
+}
+.bb-user .who { flex: 1; min-width: 0; }
+.bb-user .who b { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+.bb-user .who span { display: block; font-size: 10px; font-weight: 600; color: var(--ink-faint); }
+.bb-user .logout {
+  width: 30px; height: 30px; border-radius: 10px; border: none; background: transparent;
+  display: flex; align-items: center; justify-content: center; color: var(--ink-faint);
+  transition: background 0.3s ease, color 0.3s ease;
+}
+.bb-user .logout:hover { background: rgba(255,255,255,0.7); color: var(--ink-2); }
+
+/* ============================================================
+   MAIN COLUMN
+   ============================================================ */
+.bb-main { flex: 3 1 clamp(300px, 40vw, 620px); min-width: 260px; height: calc(100vh - (var(--shell-pad) * 2)); display: flex; flex-direction: column; gap: 14px; }
+.bb-main-wide { flex: 4.6 1 480px; }
+
+.bb-topline { align-self: flex-start; display: inline-flex; align-items: center; gap: 9px; padding: 10px 18px; border-radius: var(--r-pill); background: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: var(--ink-soft); font-size: 12.5px; font-weight: 700; text-decoration: none; transition: background 0.3s ease, color 0.3s ease; }
+.bb-topline:hover { background: rgba(255,255,255,0.9); color: var(--ink-2); }
+
+.bb-greeting { padding: 0 clamp(18px, 2.4vw, 24px); min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.bb-date { font-size: 10px; font-weight: 800; letter-spacing: 0.2em; color: var(--ink-faint); }
+
+/* stat cards */
+.bb-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 138px), 1fr)); gap: 14px; }
+.bb-stat {
+  position: relative; display: block; border-radius: 24px; overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.95); box-shadow: 0 16px 38px rgba(126,150,190,0.22);
+  aspect-ratio: 3 / 2.4; min-height: 148px; text-decoration: none;
+  background-size: cover; background-repeat: no-repeat;
+  transition: transform 0.45s cubic-bezier(0.22,1,0.36,1), box-shadow 0.45s ease;
+}
+.bb-stat:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+.bb-stat .veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0.02) 28%, rgba(255,255,255,0.74) 58%, rgba(255,255,255,0.95) 100%); }
+.bb-stat .body { position: absolute; left: 16px; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 2px; }
+.bb-stat .num { font-family: var(--font-serif); font-weight: 600; font-size: 32px; line-height: 1.05; color: var(--ink); }
+.bb-stat .cap { font-size: 11.5px; font-weight: 600; color: var(--ink-mute); }
+
+/* search & add — grows to fill the remaining space in .bb-main (matching the chat
+   column's bottom edge). Before a search, a "Continue Reading"/"Recently Added"
+   name list fills the space instead of leaving it empty; after a search, only the
+   results scroll — the header and mode switch stay put. */
+.bb-search { position: relative; overflow: hidden; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.bb-search-inner { position: relative; z-index: 1; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: clamp(15px, 2.2vw, 22px); max-width: 640px; }
+.bb-search-scroll { margin-top: 14px; }
+
+/* Compact "book name" rows for the search box's idle state. */
+.bb-namelist { display: flex; flex-direction: column; gap: 2px; }
+.bb-namelist-item { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 9px 12px; border-radius: 12px; text-decoration: none; transition: background 0.25s ease; }
+.bb-namelist-item:hover { background: rgba(255,255,255,0.65); }
+.bb-namelist-item .t { font-size: 13px; font-weight: 700; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bb-namelist-item .a { flex-shrink: 0; font-size: 10.5px; font-weight: 600; color: var(--ink-faint); white-space: nowrap; }
+
+/* Search results header — replaces the input row once a search has run. */
+.bb-search-result-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.bb-search-result-head .q { font-size: 13px; font-weight: 700; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bb-search-result-head .actions { display: flex; gap: 6px; flex-shrink: 0; }
+.bb-search-result-head .actions button {
+  width: 28px; height: 28px; border-radius: 50%; border: none;
+  background: rgba(150,170,200,0.16); color: var(--ink-soft);
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+.bb-search-result-head .actions button:hover { background: rgba(150,170,200,0.32); color: var(--ink-2); }
+.bb-search-result-head .actions button:disabled { opacity: 0.5; }
+
+/* ScrollBox: hides the native scrollbar and shows floating up/down arrows instead. */
+.bb-scrollbox { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.bb-scrollbox-inner { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.bb-scrollbox-inner::-webkit-scrollbar { display: none; }
+.bb-scroll-arrow {
+  position: absolute; right: 6px; z-index: 5;
+  width: 30px; height: 30px; border-radius: 50%; border: none;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,0.88); color: var(--blue-deep);
+  box-shadow: 0 8px 18px rgba(126,150,190,0.32);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.bb-scroll-arrow:hover { background: #fff; transform: translateY(-1px); }
+.bb-scroll-arrow.up { top: 4px; }
+.bb-scroll-arrow.down { bottom: 4px; }
+.bb-modes { display: inline-flex; gap: 5px; padding: 4px; border-radius: var(--r-pill); background: rgba(255,255,255,0.5); border: 1px solid rgba(255,255,255,0.8); margin-top: 11px; flex-wrap: wrap; }
+.bb-mode { padding: 8px 17px; border-radius: var(--r-pill); border: none; font-size: 12px; font-weight: 700; color: var(--ink-soft); background: transparent; transition: background 0.3s ease, color 0.3s ease; }
+.bb-mode.on { background: var(--grad); color: #fff; box-shadow: 0 8px 16px rgba(109,155,211,0.35); }
+.bb-field-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.bb-search-field { flex: 1 1 240px; position: relative; min-width: 0; }
+.bb-search-field svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); }
+.bb-input {
+  width: 100%; box-sizing: border-box; padding: 14px 18px; border-radius: var(--r-pill);
+  border: 1px solid rgba(150,175,210,0.45); background: rgba(255,255,255,0.85);
+  font-size: 14px; color: var(--ink-2); outline: none;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.bb-input.with-icon { padding-left: 42px; }
+.bb-input:focus { border-color: #7CA7D8; box-shadow: 0 0 0 4px rgba(124,167,216,0.18); }
+.bb-btn { padding: 14px 28px; border-radius: var(--r-pill); background: var(--grad); color: #fff; font-size: 14px; font-weight: 700; border: none; text-decoration: none; box-shadow: 0 12px 26px rgba(109,155,211,0.4); transition: transform 0.3s ease, box-shadow 0.3s ease; display: inline-flex; align-items: center; justify-content: center; }
+.bb-btn:hover { transform: translateY(-2px); box-shadow: 0 18px 36px rgba(109,155,211,0.55); color: #fff; }
+.bb-btn:disabled { opacity: 0.55; transform: none; cursor: default; }
+.bb-btn-ghost { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: var(--r-pill); border: 1px solid var(--blue-line); background: rgba(255,255,255,0.7); color: var(--blue-deep); font-size: 13px; font-weight: 700; text-decoration: none; transition: background 0.3s ease, border-color 0.3s ease; }
+.bb-btn-ghost:hover { background: rgba(220,233,248,0.9); border-color: #7CA7D8; color: var(--blue-deep); }
+
+.bb-results { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+.bb-result { display: flex; align-items: center; gap: 12px; padding: 9px 13px; border-radius: 14px; background: rgba(255,255,255,0.72); border: 1px solid rgba(255,255,255,0.9); text-decoration: none; transition: background 0.3s ease; }
+.bb-result:hover { background: rgba(255,255,255,0.98); }
+.bb-result .cov { width: 26px; height: 38px; border-radius: 4px; flex-shrink: 0; box-shadow: 0 4px 10px rgba(80,100,140,0.28); }
+.bb-result .meta { flex: 1; min-width: 0; }
+.bb-result .meta b { display: block; font-size: 13.5px; font-weight: 700; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bb-result .meta span { display: block; font-size: 11px; font-weight: 600; color: var(--ink-faint); }
+.bb-chip { padding: 4px 10px; border-radius: var(--r-pill); font-size: 8.5px; font-weight: 800; letter-spacing: 0.1em; white-space: nowrap; }
+.bb-chip.reading { background: #DCE9F8; color: var(--blue-deep); }
+.bb-chip.toread { background: #F6E8CE; color: var(--amber); }
+.bb-chip.read { background: #E3EDDA; color: var(--green); }
+
+.bb-note { padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,0.6); border: 1px dashed rgba(150,175,210,0.5); font-size: 13px; font-weight: 600; color: var(--ink-mute); }
+.bb-drop { display: flex; align-items: center; gap: 12px; padding: 13px 18px; border-radius: var(--r-pill); border: 1.5px dashed var(--blue-line); background: rgba(255,255,255,0.6); cursor: pointer; transition: background 0.3s ease, border-color 0.3s ease; }
+.bb-drop:hover { background: rgba(255,255,255,0.88); border-color: #7CA7D8; }
+.bb-byhand { display: flex; align-items: center; gap: 14px; margin-top: 12px; flex-wrap: wrap; font-size: 12.5px; font-weight: 600; color: var(--ink-faint); }
+/* Decorative only — absolutely positioned so it never adds to the card's flow height.
+   Flush to the bottom-right (the "end") of the card; .bb-search's overflow:hidden clips it. */
+.bb-flower { position: absolute; right: 0; bottom: 0; pointer-events: none; z-index: 0; }
+.bb-flower img { display: block; width: min(260px, 32vw); opacity: 0.95; mix-blend-mode: multiply; }
+
+/* ============================================================
+   CHAT ASSISTANT
+   ============================================================ */
+.bb-chat { flex: 1.1 1 clamp(215px, 17vw, 310px); min-width: 200px; }
+.bb-chat-inner { position: sticky; top: var(--shell-pad); height: calc(100vh - (var(--shell-pad) * 2)); display: flex; flex-direction: column; }
+.bb-chat-pad { flex: 1; min-height: 0; padding: 0 15px 16px; display: flex; flex-direction: column; gap: 12px; }
+.bb-chat-head { display: flex; align-items: center; gap: 10px; padding: 0 4px; min-height: 72px; }
+.bb-live { width: 8px; height: 8px; border-radius: 50%; background: #8FCB9B; animation: bbDot 2.6s ease-in-out infinite; flex-shrink: 0; }
+.bb-chat-refresh {
+  width: 30px; height: 30px; border-radius: 50%; border: none; flex-shrink: 0;
+  background: rgba(255,255,255,0.6); color: var(--ink-faint);
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+.bb-chat-refresh:hover { background: rgba(255,255,255,0.95); color: var(--blue-deep); transform: rotate(-40deg); }
+.bb-chat-title { display: block; margin-top: 4px; font-family: var(--font-serif); font-weight: 600; font-size: 20px; color: var(--ink); }
+.bb-msgs { flex: 1 1 auto; min-height: 80px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding: 2px; }
+.bb-msg { max-width: 88%; padding: 10px 14px; font-size: 13px; font-weight: 500; line-height: 1.55; box-shadow: 0 6px 16px rgba(126,150,190,0.14); }
+.bb-msg.ai { align-self: flex-start; background: rgba(255,255,255,0.9); color: #46536D; border: 1px solid rgba(255,255,255,0.95); border-radius: 16px 16px 16px 5px; }
+.bb-msg.me { align-self: flex-end; background: var(--grad); color: #fff; border-radius: 16px 16px 5px 16px; }
+.bb-prompts { display: flex; flex-wrap: wrap; gap: 7px; }
+.bb-prompt { padding: 8px 13px; border-radius: var(--r-pill); border: 1px solid rgba(124,167,216,0.5); background: rgba(255,255,255,0.72); color: var(--blue-deep); font-size: 11.5px; font-weight: 700; transition: background 0.3s ease, border-color 0.3s ease; }
+.bb-prompt:hover { background: rgba(220,233,248,0.95); border-color: #7CA7D8; }
+.bb-chat-input { display: flex; gap: 8px; }
+.bb-send { width: 42px; height: 42px; border-radius: 50%; border: none; background: var(--grad); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 18px rgba(109,155,211,0.45); flex-shrink: 0; transition: transform 0.25s ease; }
+.bb-send:hover { transform: scale(1.1); }
+
+/* ============================================================
+   BOOKSHELF
+   ============================================================ */
+.bb-shelf-main { flex: 4.6 1 480px; min-width: 260px; display: flex; flex-direction: column; gap: 16px; }
+.bb-shelf-head {
+  position: relative; overflow: hidden; flex-shrink: 0; padding: clamp(18px, 3vw, 28px);
+  background-size: cover; background-position: center top; background-repeat: no-repeat;
+}
+.bb-shelf-head .bb-shelf-head-veil {
+  position: absolute; inset: 0; z-index: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,0.32), rgba(255,255,255,0.88) 62%, rgba(255,255,255,0.96));
+}
+.bb-shelf-head > * { position: relative; z-index: 1; }
+.bb-head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.bb-select { padding: 10px 14px; border-radius: var(--r-pill); border: 1px solid rgba(150,175,210,0.45); background: rgba(255,255,255,0.85); color: var(--ink-2); font-size: 12.5px; font-weight: 700; outline: none; flex-shrink: 0; }
+/* Search + genre + sort together on one row. */
+.bb-filter-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+.bb-tabs { display: inline-flex; flex-wrap: wrap; gap: 6px; padding: 5px; border-radius: var(--r-pill); background: rgba(255,255,255,0.55); border: 1px solid rgba(255,255,255,0.85); margin-top: 20px; }
+.bb-tab { padding: 9px 17px; border-radius: var(--r-pill); border: none; background: transparent; color: var(--ink-soft); font-size: 12px; font-weight: 700; transition: background 0.3s ease, color 0.3s ease; }
+.bb-tab.on { background: var(--grad); color: #fff; box-shadow: 0 8px 18px rgba(109,155,211,0.4); }
+
+.bb-shelf-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: 4px; }
+.bb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 156px), 1fr)); gap: 14px; padding-bottom: 8px; }
+.bb-book { display: flex; flex-direction: column; gap: 9px; padding: 10px; border-radius: var(--r-mid); border: 1px solid rgba(255,255,255,0.92); background: linear-gradient(165deg, rgba(255,255,255,0.88), rgba(255,255,255,0.62)); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 14px 34px rgba(126,150,190,0.18); transition: transform 0.4s cubic-bezier(0.22,1,0.36,1), box-shadow 0.4s ease; }
+.bb-book:hover { transform: translateY(-6px); box-shadow: 0 26px 52px rgba(126,150,190,0.3); }
+.bb-cover { position: relative; aspect-ratio: 2 / 3; border-radius: 15px; overflow: hidden; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35); }
+.bb-cover .spineglow { position: absolute; left: 0; top: 0; bottom: 0; width: 7px; background: linear-gradient(90deg, rgba(0,0,0,0.16), transparent); }
+.bb-cover .frame { position: absolute; inset: 9px; border-radius: 9px; }
+.bb-cover .pip { position: absolute; top: 10px; right: 10px; padding: 4px 9px; border-radius: var(--r-pill); background: rgba(255,255,255,0.88); font-size: 8px; font-weight: 800; letter-spacing: 0.12em; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.bb-cover .ctext { position: absolute; inset: 0; padding: 20px 17px; display: flex; flex-direction: column; }
+.bb-cover .ctitle { margin-top: auto; font-family: var(--font-serif); font-weight: 600; line-height: 1.16; text-wrap: pretty; }
+.bb-cover .cauthor { margin-top: 9px; font-size: 8.5px; font-weight: 700; letter-spacing: 0.14em; opacity: 0.8; }
+.bb-book-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 3px 2px; }
+.bb-book-foot .t { display: block; font-size: 12px; font-weight: 700; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bb-book-foot .p { display: block; font-size: 10.5px; font-weight: 600; color: var(--ink-faint); }
+.bb-view { flex-shrink: 0; padding: 8px 13px; border-radius: var(--r-pill); border: 1px solid var(--blue-line); background: rgba(255,255,255,0.7); color: var(--blue-deep); font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em; text-decoration: none; transition: background 0.3s ease, color 0.3s ease; }
+.bb-view:hover { background: var(--blue); color: #fff; }
+.bb-add-card { min-height: 240px; border-radius: var(--r-mid); border: 1.5px dashed var(--blue-line); background: rgba(255,255,255,0.4); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-decoration: none; color: var(--ink-soft); transition: background 0.35s ease, border-color 0.35s ease; }
+.bb-add-card:hover { background: rgba(255,255,255,0.75); border-color: var(--blue); }
+.bb-add-card .plus { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--blue-line); background: rgba(255,255,255,0.8); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 300; color: var(--blue); }
+.bb-add-card .lbl { font-family: var(--font-serif); font-style: italic; font-size: 17px; color: var(--ink-soft); }
+
+/* ============================================================
+   BOOK INFO
+   ============================================================ */
+.bb-hero { display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch; }
+.bb-hero-cover { flex: 1 1 190px; max-width: 250px; min-width: 190px; }
+.bb-hero-cover .inner { height: 100%; box-sizing: border-box; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.bb-hero-details { flex: 2.4 1 320px; min-width: 0; }
+.bb-hero-details .inner { height: 100%; box-sizing: border-box; padding: clamp(22px, 3vw, 34px); display: flex; flex-direction: column; }
+.bb-hero-rate { flex: 1 1 190px; max-width: 320px; min-width: 220px; }
+.bb-hero-rate .inner { position: relative; overflow: hidden; height: 100%; box-sizing: border-box; padding: 26px; display: flex; flex-direction: column; gap: 6px; }
+/* Rating content flows from the top; the image sits at the end of the card, pushed
+   down by margin-top:auto so it never overlaps the "Rate this book" stars. */
+.bb-rate-flower { margin-top: auto; padding-top: 10px; display: flex; justify-content: flex-end; pointer-events: none; }
+.bb-rate-flower img { display: block; width: 210px; max-width: 100%; opacity: 0.9; mix-blend-mode: multiply; }
+.bb-bigcover { position: relative; aspect-ratio: 2 / 3; border-radius: 16px; overflow: hidden; background: linear-gradient(165deg, #52709F, #2F4568); box-shadow: 0 20px 45px rgba(54,79,121,0.45); }
+.bb-tag { padding: 5px 13px; border-radius: var(--r-pill); font-size: 10px; font-weight: 800; letter-spacing: 0.1em; }
+.bb-meta-row { display: flex; gap: 28px; flex-wrap: wrap; margin-top: auto; padding-top: 22px; border-top: 1px solid rgba(126,150,190,0.22); }
+.bb-meta-row b { display: block; font-family: var(--font-serif); font-size: 19px; color: var(--ink); font-weight: 600; }
+.bb-meta-row span { display: block; margin-top: 3px; font-size: 9px; font-weight: 800; letter-spacing: 0.18em; color: var(--ink-faint); }
+.bb-star { background: none; border: none; padding: 2px; font-size: 28px; line-height: 1; transition: transform 0.2s ease, color 0.2s ease; }
+.bb-star:hover { transform: scale(1.22); }
+
+.bb-vault { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr)); gap: 16px; align-items: stretch; }
+.bb-vault-card { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.bb-vault-head { display: flex; align-items: center; gap: 10px; }
+.bb-vault-ic { width: 32px; height: 32px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.bb-vault-title { flex: 1; font-size: 12px; font-weight: 800; letter-spacing: 0.16em; color: #4A5872; }
+.bb-vault-count { padding: 3px 10px; border-radius: var(--r-pill); font-size: 10px; font-weight: 800; }
+.bb-entry { padding: 3px 0 3px 14px; }
+.bb-entry p { margin: 0; }
+.bb-entry .m { display: block; margin-top: 7px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.14em; color: var(--ink-faint); }
+.bb-mini-input { width: 100%; box-sizing: border-box; padding: 11px 14px; border-radius: 13px; border: 1px solid rgba(150,175,210,0.45); background: rgba(255,255,255,0.85); font-size: 12.5px; color: var(--ink-2); outline: none; transition: border-color 0.3s ease, box-shadow 0.3s ease; }
+.bb-mini-input:focus { border-color: #7CA7D8; box-shadow: 0 0 0 4px rgba(124,167,216,0.18); }
+.bb-mini-add { padding: 11px 17px; border-radius: 13px; border: none; color: #fff; font-size: 12px; font-weight: 800; flex-shrink: 0; transition: transform 0.25s ease; }
+.bb-mini-add:hover { transform: translateY(-2px); }
+
+/* ============================================================
+   COMING SOON (profile) + AUTH SPINNER
+   ============================================================ */
+.bb-soon { flex: 1; border-radius: 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: clamp(36px, 6vw, 80px); min-height: min(78vh, 720px); overflow: hidden; }
+.bb-soon img { width: min(300px, 64%); mix-blend-mode: multiply; opacity: 0.95; animation: bbFloat 7s ease-in-out infinite; margin-bottom: -34px; }
+.bb-badge { padding: 6px 16px; border-radius: var(--r-pill); background: rgba(240,214,165,0.55); border: 1px solid rgba(224,185,110,0.5); color: var(--amber); font-size: 10px; font-weight: 800; letter-spacing: 0.22em; }
+
+.bb-loading { display: grid; min-height: 100vh; place-items: center; position: relative; z-index: 1; }
+.bb-loading .box { display: flex; align-items: center; gap: 12px; color: var(--ink-mute); font-size: 14px; font-weight: 600; }
+.bb-spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--blue); border-right-color: transparent; animation: bbSpin 0.8s linear infinite; }
+
+/* ============================================================
+   AUTH — full-bleed login
+   ============================================================ */
+.bb-auth { min-height: 100vh; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: clamp(18px, 5vw, 96px); }
+.bb-auth-bg { position: fixed; inset: 0; z-index: 0; background: url("/uploads/login_new.png") center / cover no-repeat; }
+.bb-auth-veil { position: fixed; inset: 0; z-index: 0; background: linear-gradient(100deg, rgba(255,255,255,0.04) 45%, rgba(255,255,255,0.32)); }
+/* No frosted pill — the logo floats directly on the photo, with its own drop-shadow for contrast. */
+.bb-auth-brand { position: absolute; top: clamp(16px, 3vw, 34px); left: clamp(16px, 3vw, 34px); z-index: 2; display: flex; align-items: center; gap: 13px; }
+.bb-auth-brand img { height: 104px; width: auto; object-fit: contain; filter: drop-shadow(0 8px 18px rgba(20,32,54,0.32)); }
+.bb-auth-card { position: relative; z-index: 2; width: min(432px, 100%); border-radius: 30px; border: 1px solid var(--glass-brd); background: var(--glass); backdrop-filter: blur(24px) saturate(1.3); -webkit-backdrop-filter: blur(24px) saturate(1.3); box-shadow: 0 34px 90px rgba(85,110,155,0.35); padding: clamp(28px, 4vw, 42px); }
+.bb-auth-card-brand { display: flex; flex-direction: column; margin-bottom: 18px; }
+.bb-auth-card-brand .name { font-family: var(--font-serif); font-weight: 700; font-size: 21px; color: var(--ink); line-height: 1.15; }
+.bb-auth-card-brand .tag { margin-top: 3px; font-size: 9px; font-weight: 800; letter-spacing: 0.14em; color: var(--ink-faint); }
+.bb-auth-eyebrow { display: inline-flex; align-items: center; gap: 9px; font-size: 10px; font-weight: 800; letter-spacing: 0.24em; color: var(--ink-mute); }
+.bb-auth-eyebrow .d { width: 6px; height: 6px; border-radius: 50%; background: var(--blue-2); animation: bbDot 3s ease-in-out infinite; }
+.bb-field { display: block; }
+.bb-field > span { display: block; font-size: 10px; font-weight: 800; letter-spacing: 0.2em; color: var(--ink-mute); margin-bottom: 8px; }
+.bb-field input { width: 100%; box-sizing: border-box; padding: 14px 17px; border-radius: 15px; border: 1px solid rgba(150,175,210,0.45); background: rgba(255,255,255,0.8); color: var(--ink-2); font-size: 14.5px; outline: none; transition: border-color 0.3s ease, box-shadow 0.3s ease; }
+.bb-field input:focus { border-color: #7CA7D8; box-shadow: 0 0 0 4px rgba(124,167,216,0.18); }
+.bb-field .err { display: block; color: #C56B6B; font-size: 12px; font-weight: 600; margin-top: 6px; }
+.bb-auth-btn { margin-top: 6px; width: 100%; display: block; text-align: center; padding: 15px 0; border-radius: var(--r-pill); background: var(--grad); color: #fff; font-size: 15px; font-weight: 700; border: none; box-shadow: 0 14px 32px rgba(109,155,211,0.45); transition: box-shadow 0.35s ease, transform 0.35s ease; }
+.bb-auth-btn:hover { box-shadow: 0 20px 44px rgba(109,155,211,0.6); transform: translateY(-2px); color: #fff; }
+.bb-auth-btn:disabled { opacity: 0.6; transform: none; cursor: default; }
+.bb-auth-foot { margin: 8px 0 0; text-align: center; font-size: 12.5px; font-weight: 600; color: #8794AC; }
+.bb-auth-err { margin: 0 0 16px; border: 1px solid rgba(197,107,107,0.4); background: rgba(197,107,107,0.1); color: #B45B5B; border-radius: 12px; padding: 10px 13px; font-size: 13px; font-weight: 600; }
+
+/* ============================================================
+   ADD BOOK MODAL
+   ============================================================ */
+.bb-modal-overlay {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  background: rgba(40, 52, 74, 0.42);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.bb-modal {
+  width: min(560px, 100%); max-height: min(80vh, 640px);
+  display: flex; flex-direction: column;
+  background: rgba(250, 251, 253, 0.98);
+  box-shadow: 0 40px 90px rgba(40, 52, 74, 0.45);
+}
+.bb-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 22px 24px 0; }
+.bb-modal-close {
+  width: 32px; height: 32px; border-radius: 50%; border: none;
+  background: rgba(150, 170, 200, 0.16); color: var(--ink-soft);
+  font-size: 20px; line-height: 1; display: flex; align-items: center; justify-content: center;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+.bb-modal-close:hover { background: rgba(150, 170, 200, 0.3); color: var(--ink-2); }
+.bb-modal-tabs { margin: 16px 24px 0; }
+.bb-modal-body { padding: 18px 24px 24px; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 980px) {
+  .bb-shell { align-items: flex-start; }
+  .bb-side { flex-basis: 100%; }
+  /* Pin the logo/nav to the top of the viewport as the page scrolls, instead of
+     scrolling away with the content (it has no fixed height on mobile, so the
+     desktop sticky+100vh rules don't apply here). */
+  .bb-side-inner {
+    position: sticky; top: 0; z-index: 30;
+    height: auto; overflow: visible;
+    border-radius: 0 0 22px 22px;
+    background: rgba(233,240,246,0.9);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 10px 26px rgba(126,150,190,0.2);
+  }
+  .bb-nav { }
+  .bb-chat { flex-basis: 100%; }
+  .bb-chat-inner { position: static; height: auto; }
+  .bb-chat-pad { padding: 16px; }
+  .bb-msgs { max-height: 340px; }
+  .bb-main { height: auto; }
+  .bb-search { flex: none; }
+  .bb-search-scroll { overflow-y: visible; }
+  .bb-shelf-main { height: auto; overflow: visible; }
+  .bb-shelf-scroll { overflow: visible; }
+}
+
+@media (max-width: 560px) {
+  .bb-shell { padding: 12px; gap: 14px; }
+  .bb-brand img { height: 60px; }
+  .bb-hero-cover, .bb-hero-details, .bb-hero-rate { max-width: none; flex-basis: 100%; }
+  .bb-flower img { width: min(190px, 50%); }
+}
